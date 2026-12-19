@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "desktop-control": {
+      "command": "C:\\path\\to\\Windows_Control_MCP\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\path\\to\\Windows_Control_MCP\\server.py"
+      ]
+    }
+  }
+}

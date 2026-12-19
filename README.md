@@ -1,6 +1,6 @@
 # Windows Control MCP (`desktop-control`)
 
-A local Windows desktop automation **Model Context Protocol (MCP)** server with built-in user safety controls:
+A complete, standalone Windows desktop automation **Model Context Protocol (MCP)** server with built-in user safety controls:
 
 - **Floating Status & Progress HUD:** Always-on-top, click-through overlay box (`WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`) excluded from screen capture (`WDA_EXCLUDEFROMCAPTURE`) so the user sees live progress while agent screenshots stay clean.
 - **Physical Input Lock (`WH_KEYBOARD_LL` & `WH_MOUSE_LL`):** Blocks accidental physical mouse/keyboard input while the agent is automating, while allowing the agent's injected (`SendInput`) actions through.
@@ -13,10 +13,29 @@ A local Windows desktop automation **Model Context Protocol (MCP)** server with 
 
 ## Requirements
 
-- Windows 10/11
-- Python 3.12+ (with `tkinter` included)
+- Windows 10 / 11
+- Python 3.10+ (tested on Python 3.12 with `tkinter` included)
 
-## Setup
+## Quick Setup (One Command)
+
+Clone the repository and run `setup.ps1` in PowerShell:
+
+```powershell
+git clone https://github.com/kalalenachar/Windows_Control_MCP.git
+cd Windows_Control_MCP
+.\setup.ps1
+```
+
+`setup.ps1` automatically:
+1. Creates `.venv` and installs all dependencies from `requirements.txt`.
+2. Verifies `server.py`, `guard_hud.py`, and `tkinter` imports.
+3. Registers `desktop-control` inside `~/.gemini/config/mcp_config.json` (preserving any existing `mcpServers`).
+
+Use `.\setup.ps1 -SkipConfig` if you want to set up `.venv` only and configure another MCP client manually using [mcp_config.example.json](./mcp_config.example.json).
+
+Then in **Antigravity IDE**, open **Manage MCP Servers** (`Ctrl+Shift+P` → `Antigravity IDE: Manage MCP Servers`) and click **Refresh**.
+
+## Manual Setup
 
 ```powershell
 python -m venv .venv
@@ -24,27 +43,12 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Antigravity / MCP Configuration (`mcp_config.json`)
+Then add the configuration from [mcp_config.example.json](./mcp_config.example.json) to `~/.gemini/config/mcp_config.json` with your local path.
 
-Add to your global `~/.gemini/config/mcp_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "desktop-control": {
-      "command": "C:\\path\\to\\Windows_Control_MCP\\.venv\\Scripts\\python.exe",
-      "args": [
-        "C:\\path\\to\\Windows_Control_MCP\\server.py"
-      ]
-    }
-  }
-}
-```
-
-## Available Tools
+## Available Tools (16)
 
 ### Session & Safety HUD
-- `begin_desktop_task(title, total_steps=0, target_window=None, lock_input=True, idle_timeout_seconds=60.0)`
+- `begin_desktop_task(title, total_steps=0, target_window=None, lock_input=True, idle_timeout_seconds=90.0)`
 - `update_desktop_progress(step_text, current_step=0, total_steps=0, detail="")`
 - `get_control_status()`
 - `wait_if_paused(min_gap_seconds=10.0, max_wait_seconds=50.0)`
