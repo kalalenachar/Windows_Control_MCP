@@ -39,7 +39,7 @@ _INSTRUCTIONS = (
     "3) List Steps Smartly (3-8 ordered steps). "
     "4) Lock Mouse & Keyboard via begin_desktop_task(title, total_steps, target_window, lock_input=True) and update progress with update_desktop_progress; if user unlocks via Ctrl+Alt+U/Space, pause safely (>=10s or until Ctrl+Alt+L) without aborting. "
     "5) Test Goal Reached and Fulfilled (verify outputs on disk/screen independently). "
-    "6) Release Mouse & Keyboard via end_desktop_task(summary) before finishing."
+    "6) Clean Up & Release Mouse & Keyboard: inspect windows you opened during the task and close any that are no longer needed (never close pre-existing user windows), then call end_desktop_task(summary) before finishing."
 )
 
 mcp = MCPServer(

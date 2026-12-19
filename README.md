@@ -54,7 +54,7 @@ See [INSTRUCTIONS.md](./INSTRUCTIONS.md) for the mandatory 6-step automation pro
 3. **List Steps Smartly** — 3–8 concise ordered steps synced to the HUD.
 4. **Lock M&K and Work** — `begin_desktop_task(..., target_window=..., lock_input=True)` + `update_desktop_progress(...)`.
 5. **Test Goal Fulfilled** — independently verify outputs/state on disk or screen.
-6. **Release M&K** — `end_desktop_task(...)` as soon as verification completes.
+6. **Clean Up & Release M&K** — close any unnecessary windows *you opened* (leaving pre-existing windows untouched), then call `end_desktop_task(...)` as soon as verification completes.
 
 ## Available Tools (16)
 

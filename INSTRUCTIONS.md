@@ -33,5 +33,7 @@ Whenever you use `desktop-control` to automate a task on Windows, follow this **
   - Inspect the final screen/window state (`take_screenshot`) if visual verification is needed.
 - Never assume a button click succeeded without verifying its result.
 
-## 6. Release Mouse & Keyboard
-- Always call `end_desktop_task(summary=...)` immediately once verification succeeds (or in failure/abort handling) so physical mouse and keyboard control is **100% unlocked** before finishing your response.
+## 6. Clean Up Agent-Opened Windows & Release Mouse & Keyboard
+- Before finishing, inspect any windows **you opened** during the task and close those that are no longer needed (for example, closing MS Paint or temporary viewer/editor windows after saving and verifying the output).
+- **Only close windows you opened** — leave all pre-existing user windows and unrelated applications untouched (never close all open windows).
+- Always call `end_desktop_task(summary=...)` immediately once verification and cleanup succeed (or in failure/abort handling) so physical mouse and keyboard control is **100% unlocked** before finishing your response.
