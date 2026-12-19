@@ -45,6 +45,17 @@ pip install -r requirements.txt
 
 Then add the configuration from [mcp_config.example.json](./mcp_config.example.json) to `~/.gemini/config/mcp_config.json` with your local path.
 
+## Agent Workflow Protocol
+
+See [INSTRUCTIONS.md](./INSTRUCTIONS.md) for the mandatory 6-step automation protocol (also embedded into the MCP server `instructions` handshake):
+
+1. **Set Final Goal** — define exact measurable criteria before touching the UI.
+2. **Plan Shortest Path** — minimize mouse/keyboard activity using batch/file/CLI alternatives and shortcuts.
+3. **List Steps Smartly** — 3–8 concise ordered steps synced to the HUD.
+4. **Lock M&K and Work** — `begin_desktop_task(..., target_window=..., lock_input=True)` + `update_desktop_progress(...)`.
+5. **Test Goal Fulfilled** — independently verify outputs/state on disk or screen.
+6. **Release M&K** — `end_desktop_task(...)` as soon as verification completes.
+
 ## Available Tools (16)
 
 ### Session & Safety HUD

@@ -32,7 +32,22 @@ pyautogui.PAUSE = 0.05
 
 VALID_MOUSE_BUTTONS = {"left", "right", "middle"}
 
-mcp = MCPServer("desktop-control")
+_INSTRUCTIONS = (
+    "Follow this 6-step protocol for every desktop automation task: "
+    "1) Set Final Goal (exact measurable outcome). "
+    "2) Plan Shortest Path with minimal mouse/keyboard activity (prefer CLI/file/batch alternatives and shortcuts over repetitive clicks). "
+    "3) List Steps Smartly (3-8 ordered steps). "
+    "4) Lock Mouse & Keyboard via begin_desktop_task(title, total_steps, target_window, lock_input=True) and update progress with update_desktop_progress; if user unlocks via Ctrl+Alt+U/Space, pause safely (>=10s or until Ctrl+Alt+L) without aborting. "
+    "5) Test Goal Reached and Fulfilled (verify outputs on disk/screen independently). "
+    "6) Release Mouse & Keyboard via end_desktop_task(summary) before finishing."
+)
+
+mcp = MCPServer(
+    "desktop-control",
+    title="Windows Control MCP",
+    description="Guarded Windows desktop automation with floating HUD, input lock, and hotkey pause/resume.",
+    instructions=_INSTRUCTIONS,
+)
 _guard: DesktopGuardHUD | None = None
 
 
