@@ -139,7 +139,8 @@ class DesktopGuardHUD:
         self._total_steps = 0
         self._target_window: str | None = None
         self._implicit_session = False
-        self._idle_timeout = 60.0
+        self._explicit_active = False
+        self._idle_timeout = 90.0
         self._last_activity = time.monotonic()
         self._paused_at = 0.0
         self._done_until = 0.0
@@ -405,7 +406,7 @@ class DesktopGuardHUD:
         total_steps: int = 0,
         target_window: str | None = None,
         lock_input: bool = True,
-        idle_timeout_seconds: float = 60.0,
+        idle_timeout_seconds: float = 90.0,
     ) -> dict[str, Any]:
         with self._lock:
             self._title = title.strip() or "Desktop Task"
@@ -415,6 +416,7 @@ class DesktopGuardHUD:
             self._detail = ""
             self._target_window = target_window.strip() if target_window else None
             self._implicit_session = False
+            self._explicit_active = True
             self._idle_timeout = max(10.0, min(300.0, idle_timeout_seconds))
             self._last_activity = time.monotonic()
             self._state = "LOCKED" if lock_input else "PAUSED"
@@ -432,6 +434,10 @@ class DesktopGuardHUD:
     ) -> dict[str, Any]:
         with self._lock:
             self._last_activity = time.monotonic()
+            if self._explicit_active and self._state in ("IDLE", "DONE"):
+                # Re-arm lock if explicit session hit idle timeout between agent turns
+                self._state = "LOCKED"
+                self._state_changed.set()
             if step_text:
                 self._step_text = step_text.strip()
             if current_step > 0:
@@ -447,6 +453,8 @@ class DesktopGuardHUD:
             self._step_text = summary.strip() or "Completed"
             self._detail = ""
             self._target_window = None
+            self._explicit_active = False
+            self._implicit_session = False
             self._done_until = time.monotonic() + 2.5
             self._state_changed.set()
         return self.get_status()
@@ -497,14 +505,15 @@ class DesktopGuardHUD:
         """Ensure session lock, pause-wait if user unlocked, and verify target window."""
         with self._lock:
             if self._state in ("IDLE", "DONE"):
-                # Implicit session safety net when agent uses mouse/keyboard directly
-                self._title = "Desktop Control"
-                self._step_text = action_desc
-                self._detail = ""
-                self._current_step = 0
-                self._total_steps = 0
-                self._implicit_session = True
-                self._idle_timeout = 20.0
+                if not self._explicit_active:
+                    # Implicit session safety net when agent uses mouse/keyboard directly
+                    self._title = "Desktop Control"
+                    self._step_text = action_desc
+                    self._detail = ""
+                    self._current_step = 0
+                    self._total_steps = 0
+                    self._implicit_session = True
+                    self._idle_timeout = 20.0
                 self._state = "LOCKED"
             self._last_activity = time.monotonic()
             if self._implicit_session:
